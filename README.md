@@ -7,6 +7,11 @@ and [Pi](https://pi.dev). The agent writes the slides in markdown; the renderer
 handles layout, theme and navigation, and produces one self-contained HTML file
 with no external requests.
 
+**What it solves:** slide tools are slow to drive from an agent, and generated
+HTML decks drift on every edit. Here the agent only writes markdown, the same
+markdown always renders the same file, and a fix is an edit to one slide —
+with a studio to comment on slides while the agent writes.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/WilberC/gentle-decks/main/docs/images/studio-grid.png" alt="The studio: outline on the left, live slide grid in the center, comments on the right" width="100%" />
   <br />
