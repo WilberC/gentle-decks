@@ -44,7 +44,7 @@ Requires Node.js 18 or later. `decks pdf` needs Chrome (`BROWSER`/`CHROME_PATH`)
 | **Motion** | Per-slide entrance animations (`animate: fade-up`, with automatic stagger) and container-level choreography, plus deck-wide `transition: fade\|slide\|none`. Reduced-motion disables everything and print always shows the final state. |
 | **Design canvas link** | The studio's Estilo view offers **Ver en gentle design ↗** when the agent opens the design canvas, so you review directions without leaving the decks experience — deck, view and comment drafts stay intact. |
 | **Small diffs** | The same markdown always renders byte-identical HTML, so a fix is an edit to one slide. |
-| **Themes** | `gentleman-cute`, `fair-test` and `fair-test-gentle`, or have the agent propose a new one for your topic — from the chat, from a reference image or PDF, or designed as visual directions on the gentle-design canvas before it becomes CSS. Manage your own in the studio's **Mis estilos** view ([where themes live](docs/themes.md)). |
+| **Themes** | `gentleman-cute`, `fair-test` and `fair-test-gentle`, or have the agent propose a new one for your topic — from the chat, from a reference image or PDF, or designed as visual directions on the gentle-design canvas before it becomes CSS. Manage your own in the studio's **Mis estilos** view ([where themes live](https://github.com/WilberC/gentle-decks/blob/main/docs/themes.md)). |
 
 What the rendered slides look like (`gentleman-cute` theme):
 
@@ -63,20 +63,20 @@ What the rendered slides look like (`gentleman-cute` theme):
 
 | I want to… | Read |
 | --- | --- |
-| Write or fix slides by hand | [FORMAT.md](FORMAT.md) |
-| Use the studio | [docs/studio.md](docs/studio.md) |
-| Run the CLI directly | [docs/cli.md](docs/cli.md) |
-| Make a theme | [themes/CONTRACT.md](themes/CONTRACT.md) |
-| Where themes live, and keep my own | [docs/themes.md](docs/themes.md) |
-| See what the agent does | [skill/gentle-decks/SKILL.md](skill/gentle-decks/SKILL.md) |
-| Contribute or run the checks | [docs/development.md](docs/development.md) |
+| Write or fix slides by hand | [FORMAT.md](https://github.com/WilberC/gentle-decks/blob/main/FORMAT.md) |
+| Use the studio | [docs/studio.md](https://github.com/WilberC/gentle-decks/blob/main/docs/studio.md) |
+| Run the CLI directly | [docs/cli.md](https://github.com/WilberC/gentle-decks/blob/main/docs/cli.md) |
+| Make a theme | [themes/CONTRACT.md](https://github.com/WilberC/gentle-decks/blob/main/themes/CONTRACT.md) |
+| Where themes live, and keep my own | [docs/themes.md](https://github.com/WilberC/gentle-decks/blob/main/docs/themes.md) |
+| See what the agent does | [skill/gentle-decks/SKILL.md](https://github.com/WilberC/gentle-decks/blob/main/skill/gentle-decks/SKILL.md) |
+| Contribute or run the checks | [docs/development.md](https://github.com/WilberC/gentle-decks/blob/main/docs/development.md) |
 
 The canvas preview uses Gentle Shell's `gentle_design` tool; in plain Pi the
 renderer and the studio work the same.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/WilberC/gentle-decks/blob/main/LICENSE).
 
 <a href="https://github.com/Gentleman-Programming/gentle-ai">
   <img width="220" src="https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/docs/assets/brand/built-with-gentle-ai.png" alt="Built with Gentle-AI" />
