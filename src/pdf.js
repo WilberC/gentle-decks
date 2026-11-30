@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { vectorTextScript } from "./pdf-vector-text.js";
 import { presentHtml } from "./studio/build.js";
 import { writeAtomic } from "./studio/state.js";
 
@@ -176,7 +177,19 @@ export async function printPdf(html, target, { chrome } = {}) {
     const { frameTree } = await send("Page.getFrameTree");
     await send("Page.setDocumentContent", { frameId: frameTree.frame.id, html });
     await settle(send);
-    const { data } = await send("Page.printToPDF", { printBackground: true, preferCSSPageSize: true });
+    // Lay the page out exactly as it prints (print media, one 1600x900 page wide), then redraw gradient
+    // text as vector SVG so it is not embedded as a bitmap (src/pdf-vector-text.js).
+    await send("Emulation.setEmulatedMedia", { media: "print" });
+    await send("Emulation.setDeviceMetricsOverride", { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+    await send("Runtime.evaluate", { expression: vectorTextScript, returnByValue: true });
+    await send("Emulation.clearDeviceMetricsOverride");
+    // Tagged output carries the heading structure Chrome turns into the outline (bookmarks per slide).
+    const { data } = await send("Page.printToPDF", {
+      printBackground: true,
+      preferCSSPageSize: true,
+      generateTaggedPDF: true,
+      generateDocumentOutline: true,
+    });
     const pdf = Buffer.from(data ?? "", "base64");
     if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") throw new Error("Chrome returned no PDF data");
     writeAtomic(target, pdf);

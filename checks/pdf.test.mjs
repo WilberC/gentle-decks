@@ -103,3 +103,65 @@ test("pdf without a deck prints usage and exits 2", () => {
   assert.equal(r.code, 2);
   assert.match(r.stderr, /decks pdf <deck\.md>/);
 });
+
+// Viewer cost (S4): a page-sized background painted through alpha makes every PDF page a soft-masked
+// transparency group that viewers re-blend on each page turn and zoom. The built-in themes keep the
+// same look in print by baking the wash into opaque gradients (stops pre-mixed with the ground).
+const printBlock = (css) => {
+  const start = css.indexOf("@media print");
+  assert.ok(start >= 0, "theme has no @media print block");
+  let depth = 0;
+  for (let i = css.indexOf("{", start); i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(start, i + 1);
+  }
+  throw new Error("unterminated @media print block");
+};
+const ALPHA = /transparent|rgba\(|hsla\(|#[0-9a-f]{8}\b|#[0-9a-f]{4}\b|\/\s*[\d.]+%?\s*\)|var\(--wash\)/i;
+
+for (const name of ["gentleman-cute", "fair-test", "fair-test-gentle"]) {
+  test(`${name} prints the slide background without alpha layers`, () => {
+    const block = printBlock(fs.readFileSync(path.resolve("themes", `${name}.css`), "utf8"));
+    const rule = block.match(/\.slide\s*\{[^}]*\bbackground\s*:[^;}]*/g);
+    assert.ok(rule, "print block sets no .slide background");
+    for (const decl of rule) assert.doesNotMatch(decl.replace(/^[^{]*\{/, ""), ALPHA, decl);
+  });
+}
+
+// Size (S4): Chrome's PDF backend cannot keep `background-clip: text` vector and embeds every gradient
+// text run as a large bitmap. The export redraws those runs as SVG text with the same gradient, so the
+// PDF carries no image for them and the words stay real, selectable text.
+const GRAD_DECK = `---
+title: Grad fixture
+theme: gentleman-cute
+---
+
+# Presentar ya no es [[grad|escribir HTML a mano con un titulo largo que parte en dos lineas]].
+`;
+test("pdf keeps gradient text vector: no bitmap, the words stay text", needsBrowser, () => {
+  const dir = tmp();
+  const file = path.join(dir, "grad.md");
+  fs.writeFileSync(file, GRAD_DECK);
+  const r = run("pdf", file);
+  assert.equal(r.code, 0, r.stderr);
+  const pdf = fs.readFileSync(path.join(dir, "grad.pdf")).toString("latin1");
+  assert.doesNotMatch(pdf, /\/Subtype\s*\/Image/);
+});
+
+// Navigation (S4): the PDF carries an outline (bookmarks) built from the slide headings, so a reader
+// can jump to a slide from the viewer's sidebar instead of paging through the whole deck.
+test("pdf has bookmarks named after the slide headings", needsBrowser, () => {
+  const { dir, file } = makeDeck();
+  const r = run("pdf", file);
+  assert.equal(r.code, 0, r.stderr);
+  const pdf = fs.readFileSync(path.join(dir, "pdf-probe.pdf")).toString("latin1");
+  assert.match(pdf, /\/Outlines\s+\d+ 0 R/);
+  // Titles are PDF text strings (UTF-16BE hex or literal); decode both and look for the headings.
+  const titles = [...pdf.matchAll(/\/Title\s*(<[0-9A-Fa-f]+>|\((?:\\.|[^\\)])*\))/g)].map(([, raw]) =>
+    raw.startsWith("<")
+      ? Buffer.from(raw.slice(1, -1), "hex").swap16().toString("utf16le").replace(/^\uFEFF/, "")
+      : raw.slice(1, -1),
+  );
+  assert.ok(titles.some((t) => t.includes("Primera diapositiva")), titles.join(" | "));
+  assert.ok(titles.some((t) => t.includes("Segunda diapositiva")), titles.join(" | "));
+});

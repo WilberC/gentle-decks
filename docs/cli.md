@@ -49,6 +49,10 @@ node bin/decks.js theme check gentleman-cute
   path. It prints the same self-contained deck the `-o` build produces, in
   `plan.json` order, one 1600×900 slide per page, using the page size the theme
   declares. The deliverable pair is the animated HTML plus this static PDF.
+  Gradient text (`[[grad|…]]`) is redrawn as vector SVG text before printing,
+  so it stays sharp and selectable instead of being embedded as a bitmap. The
+  PDF also carries bookmarks named after the slide headings, so viewers can
+  jump to a slide from their sidebar.
 
 ### PDF export needs Chrome
 

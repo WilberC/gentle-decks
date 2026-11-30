@@ -275,6 +275,16 @@
     .deck { height: auto; }
     .slide { position: relative; width: 1600px; height: 900px; opacity: 1; transform: none; overflow: visible; page-break-after: always; break-after: page; }
     .progress, .counter, .brand, .hint, .petals, .touch-nav { display: none; }
+    /* the screen wash paints through alpha, which turns every PDF page into a soft-masked group that
+       viewers re-blend on each page turn and zoom; print bakes it into opaque gradients instead: same
+       ellipses (sizes and centers resolved at 1600x900), stops pre-mixed with the ground, each layer
+       clipped to the box where it differs from the ground so the layers never cover each other */
+    .slide {
+      background:
+        radial-gradient(1100px 520px at 192px -90px, color-mix(in srgb, #f095c8 14.902%, var(--ground)), var(--ground) 60%) 0 0 / 852px 222px no-repeat,
+        radial-gradient(800px 420px at 480px 252px, color-mix(in srgb, #a9c7ee 7.843%, var(--ground)), var(--ground) 60%) 1120px 738px / 480px 162px no-repeat,
+        var(--ground);
+    }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 

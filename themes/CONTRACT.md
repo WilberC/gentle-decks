@@ -14,6 +14,14 @@ below; a theme missing one fails the check.
 - `@media print` lays out one slide per page at 1600×900. Keep print output crisp:
   drop decorative shadows and blur-heavy effects there — the browser rasterizes
   them at low print DPI and the export reads as blurry next to the web preview.
+- Keep print output light for PDF viewers: in `@media print`, paint the
+  `.slide` background without alpha (no `transparent`, `rgba()`, or alpha hex
+  colors). A page-sized background drawn through transparency makes every PDF
+  page a soft-masked group that viewers re-blend on each page turn and zoom.
+  Bake a decorative wash into opaque gradients instead: pre-mix each stop with
+  the ground (`color-mix(in srgb, <color> <alpha>%, var(--ground))`) and clip
+  each layer to the box where it differs from the ground, so the page looks the
+  same.
 - `prefers-reduced-motion` disables slide transitions and decorative motion.
 - WCAG AA contrast for text on its background.
 - Vertical rhythm: set a block gap on `.slide` (about 2vh). Themes reset

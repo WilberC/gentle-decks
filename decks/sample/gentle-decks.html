@@ -237,6 +237,21 @@
     .deck { height: auto; }
     .slide { position: relative; width: 1600px; height: 900px; opacity: 1; transform: none; overflow: visible; page-break-after: always; break-after: page; }
     .progress, .counter, .brand, .hint, .petals, .touch-nav { display: none; }
+    /* the screen wash paints through alpha, which turns every PDF page into a soft-masked group that
+       viewers re-blend on each page turn and zoom; print bakes it into opaque gradients instead: same
+       ellipses (sizes and centers resolved at 1600x900), stops pre-mixed with the ground, each layer
+       clipped to the box where it differs from the ground so the layers never cover each other */
+    .slide {
+      background:
+        radial-gradient(1200px 600px at 720px -90px, color-mix(in srgb, rgb(240,149,200) 13%, var(--bg)), var(--bg) 60%) 1040px 0 / 560px 270px no-repeat,
+        radial-gradient(900px 500px at -160px 300px, color-mix(in srgb, rgb(169,199,238) 8%, var(--bg)), var(--bg) 60%) 0 780px / 380px 120px no-repeat,
+        var(--bg);
+    }
+    /* the same alpha fills, pre-mixed with the ground: translucent boxes would each become a
+       soft-masked group in the PDF; over the plain ground they look the same opaque */
+    .card { background: linear-gradient(180deg, color-mix(in srgb, rgb(42,21,35) 55%, var(--bg)), color-mix(in srgb, rgb(16,10,15) 90%, var(--bg))); }
+    .quote { background: color-mix(in srgb, rgb(42,21,35) 45%, var(--bg)); }
+    .pill { background: color-mix(in srgb, rgb(240,149,200) 7%, var(--bg)); }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
